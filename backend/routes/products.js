@@ -44,7 +44,16 @@ router.put('/:id', authenticateToken, requireAdmin, async (req, res) => {
 
 // DELETE /products/:id - delete a product (admin only)
 router.delete('/:id', authenticateToken, requireAdmin, async (req, res) => {
-  const [result] = await db.query('DELETE FROM products WHERE id = ?', [req.params.id]);
+  let result;
+  try {
+    [result] = await db.query('DELETE FROM products WHERE id = ?', [req.params.id]);
+  } catch (err) {
+    // Products in past orders must stay, so order history keeps working.
+    if (err.code === 'ER_ROW_IS_REFERENCED_2') {
+      return res.status(409).json({ error: 'This product has been ordered, so it cannot be deleted' });
+    }
+    throw err;
+  }
   if (result.affectedRows === 0) {
     return res.status(404).json({ error: 'Product not found' });
   }
