@@ -30,7 +30,7 @@ const LoginPage = ({ onLoginSuccess }) => {
       }
 
       setError('');
-      await onLoginSuccess(data.token, { id: data.id, name: data.name, email: data.email });
+      await onLoginSuccess(data.token, { id: data.id, name: data.name, email: data.email, role: data.role });
       navigate(returnTo);
     } catch (err) {
       setError('Could not reach the server. Is the backend running?');

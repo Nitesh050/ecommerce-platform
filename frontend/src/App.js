@@ -16,6 +16,7 @@ import CollectionsPage from './pages/Collections';
 import AboutPage from './pages/About';
 import HelpPage from './pages/Help';
 import NotFoundPage from './pages/NotFound';
+import AdminPage from './pages/admin/Admin';
 import { useCart } from './hooks/useCart';
 import { useAuth } from './hooks/useAuth';
 
@@ -103,6 +104,9 @@ function App() {
         <Route path="/collections/:category" element={<CollectionsPage onAddToCart={addToCart} />} />
         <Route path="/about" element={<AboutPage />} />
         <Route path="/help" element={<HelpPage />} />
+        <Route path="/admin/*" element={
+          <AdminPage token={token} user={user} onSessionExpired={expireSession} />
+        } />
         <Route path="/products/:id" element={
           <ProductPage token={token} onAddToCart={addToCart} onSessionExpired={expireSession} />
         } />

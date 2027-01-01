@@ -1,16 +1,20 @@
 import { useState, useEffect, useCallback } from 'react';
 import { API_BASE } from '../config';
 
-// Loads `/orders` (the list) or `/orders/:id` (one order).
-export const useOrders = (path, token, onSessionExpired) => {
+// Loads data that needs a login, such as `/orders` or `/admin/reviews`.
+// reload() keeps the old data on screen until the new data arrives.
+export const useAccountData = (path, token, onSessionExpired) => {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    setData(null);
+  }, [path, token]);
+
+  useEffect(() => {
     if (!token) return undefined;
     let ignore = false; // Set when the page changes before the reply arrives.
-    setData(null);
     setError('');
 
     const load = async () => {

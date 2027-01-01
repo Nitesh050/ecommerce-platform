@@ -1,0 +1,116 @@
+.admin-page .collection-links {
+  justify-content: flex-start;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+
+.admin-page button {
+  padding: 0.5rem 1rem;
+  border: 1px solid #2471a3;
+  border-radius: 8px;
+  background: white;
+  color: #2471a3;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.admin-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-page button.admin-danger {
+  border-color: #b03a2e;
+  color: #b03a2e;
+}
+
+.admin-page .admin-form button[type='submit'] {
+  background: #2471a3;
+  color: white;
+}
+
+.admin-card {
+  margin-bottom: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  color: #2c3e50;
+}
+
+.admin-card header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.admin-card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.admin-card header .orders-meta {
+  flex: 1;
+  margin: 0;
+}
+
+.admin-actions,
+.admin-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-card .admin-actions {
+  margin-top: 1rem;
+}
+
+.admin-table-wrapper {
+  margin-top: 1rem;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  color: #2c3e50;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #eee;
+  text-align: left;
+}
+
+.admin-filter {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.admin-filter select,
+.admin-form select,
+.admin-form textarea {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+}
+
+.admin-form small {
+  color: #666;
+}
+
+.admin-error {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  background: #f9e0dd;
+  color: #8c2a1f;
+}

@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { API_BASE } from '../config';
 
 // Read on the first render, so pages don't briefly show the logged-out view.
 const readStoredSession = () => {
@@ -13,6 +14,32 @@ const readStoredSession = () => {
 
 export const useAuth = () => {
   const [{ user, token }, setSession] = useState(readStoredSession);
+
+  // The stored details can be out of date, for example after becoming an admin.
+  useEffect(() => {
+    if (!token) return undefined;
+    let ignore = false;
+
+    const refreshUser = async () => {
+      try {
+        const response = await fetch(`${API_BASE}/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (!response.ok) return; // useCart handles an expired session.
+        const freshUser = await response.json();
+        if (ignore) return;
+        localStorage.setItem('user', JSON.stringify(freshUser));
+        setSession({ token, user: freshUser });
+      } catch (err) {
+        // Offline: keep using the stored details.
+      }
+    };
+
+    refreshUser();
+    return () => {
+      ignore = true;
+    };
+  }, [token]);
 
   const login = (newToken, newUser) => {
     localStorage.setItem('token', newToken);

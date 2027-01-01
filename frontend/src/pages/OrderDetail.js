@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import LoginPrompt from '../components/LoginPrompt';
 import OrderItems from '../components/OrderItems';
-import { useOrders } from '../hooks/useOrders';
+import { useAccountData } from '../hooks/useAccountData';
 import { formatDate } from '../utils/date';
 import '../styles/Payment.css';
 import '../styles/Orders.css';
@@ -10,7 +10,7 @@ import '../styles/Orders.css';
 const OrderDetailPage = ({ token, onSessionExpired }) => {
   const { id } = useParams();
   const justPlaced = useLocation().state?.justPlaced;
-  const { data: order, error, reload } = useOrders(
+  const { data: order, error, reload } = useAccountData(
     `/orders/${encodeURIComponent(id)}`,
     token,
     onSessionExpired

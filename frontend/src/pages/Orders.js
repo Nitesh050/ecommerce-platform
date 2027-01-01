@@ -1,14 +1,14 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import LoginPrompt from '../components/LoginPrompt';
-import { useOrders } from '../hooks/useOrders';
+import { useAccountData } from '../hooks/useAccountData';
 import { formatPrice } from '../utils/currency';
 import { formatDate } from '../utils/date';
 import '../styles/Payment.css';
 import '../styles/Orders.css';
 
 const OrdersPage = ({ token, onSessionExpired }) => {
-  const { data: orders, error, reload } = useOrders('/orders', token, onSessionExpired);
+  const { data: orders, error, reload } = useAccountData('/orders', token, onSessionExpired);
 
   const renderContent = () => {
     if (!token) return <LoginPrompt message="Log in to see your orders." />;

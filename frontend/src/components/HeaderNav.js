@@ -20,6 +20,14 @@ const HeaderNav = ({ user, onLogout }) => {
         <div className="nav-content">
           <button className="close-button" onClick={() => setIsOpen(false)} aria-label="Close menu">×</button>
           <ul className="nav-list">
+            {user?.role === 'admin' && (
+              <li>
+                <Link to="/admin" onClick={() => setIsOpen(false)}>
+                  <span className="nav-icon">🛠️</span>
+                  Admin
+                </Link>
+              </li>
+            )}
             {user ? (
               <li>
                 <button className="nav-list-button" onClick={handleLogout}>

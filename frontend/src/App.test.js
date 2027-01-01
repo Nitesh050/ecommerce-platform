@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 
@@ -15,6 +15,9 @@ let orderError;
 let orders;
 let reviews;
 let reviewStatus;
+let role;
+let adminOrder;
+let changes;
 
 const reply = (status, data) =>
   Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(data) });
@@ -23,6 +26,22 @@ const fakeFetch = (url, { method = 'GET', body } = {}) => {
   const { pathname: path, searchParams } = new URL(url);
   const data = body && JSON.parse(body);
 
+  if (path === '/auth/me') {
+    return sessionExpired
+      ? reply(401, { error: 'Invalid or expired token' })
+      : reply(200, { id: 1, name: 'Test', email: 'test@example.com', role });
+  }
+  if (path.startsWith('/admin') || (path.startsWith('/products') && ['PUT', 'DELETE'].includes(method))
+      || (path === '/products' && method === 'POST')) {
+    if (method !== 'GET') changes.push({ method, path, data });
+    if (path.startsWith('/admin/orders/')) {
+      adminOrder = { ...adminOrder, status: data.status, next_statuses: [] };
+      return reply(200, {});
+    }
+    if (path === '/admin/orders') return reply(200, { orders: [adminOrder], has_more: false });
+    if (path === '/admin/reviews') return reply(200, { reviews: [], has_more: false });
+    return reply(200, {});
+  }
   if (path === '/products') {
     const search = (searchParams.get('search') || '').toLowerCase();
     return productsFail
@@ -84,6 +103,16 @@ beforeEach(() => {
   orders = [];
   reviews = [];
   reviewStatus = 'allowed';
+  role = 'customer';
+  changes = [];
+  adminOrder = {
+    id: 7, status: 'pending', total_amount: 749, created_at: '2027-01-01T10:00:00Z',
+    delivery_name: 'Asha', delivery_address: '1 Test Street', delivery_city: 'Pune',
+    delivery_state: 'MH', delivery_pincode: '411001', delivery_phone: '9876543210',
+    customer_email: 'asha@example.com', items: [{ id: 1, name: 'Floral Paradise', quantity: 1 }],
+    next_statuses: ['paid', 'cancelled']
+  };
+  window.scrollTo = jest.fn();
   localStorage.clear();
   global.fetch = jest.fn(fakeFetch);
 });
@@ -317,4 +346,79 @@ test('customers who did not order the product cannot review it', async () => {
   renderApp('/products/1');
   expect(await screen.findByText(/only customers who ordered/i)).toBeInTheDocument();
   expect(screen.queryByLabelText('Rating')).not.toBeInTheDocument();
+});
+
+test.each([
+  ['New Arrivals', 'New Arrivals', 'sort=new'],
+  ['Best Sellers', 'Best Sellers', 'sort=best'],
+  ['Gift Sets', 'Gift Sets', 'category=gift-set'],
+  ['Collections', 'Collections', null],
+  ['About Us', 'About Senture', null]
+])('menu button %s opens its page', async (label, heading, query) => {
+  renderApp();
+  await screen.findByText('Floral Paradise');
+  const menu = screen.getByRole('navigation', { name: 'Main' });
+  fireEvent.click(within(menu).getByRole('link', { name: label }));
+
+  expect(screen.getByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+  expect(within(menu).getByRole('link', { name: label })).toHaveAttribute('aria-current', 'page');
+  if (query) {
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining(`/products?${query}`))
+    );
+  }
+  if (label !== 'About Us') expect(await screen.findByText('Floral Paradise')).toBeInTheDocument();
+});
+
+test('a collection link filters by category', async () => {
+  renderApp('/collections');
+  fireEvent.click(screen.getByRole('link', { name: 'Woody' }));
+  await waitFor(() =>
+    expect(global.fetch).toHaveBeenCalledWith(expect.stringContaining('/products?category=woody'))
+  );
+  expect(await screen.findByText('Floral Paradise')).toBeInTheDocument();
+});
+
+test('help and unknown pages render', () => {
+  const { unmount } = renderApp('/help');
+  expect(screen.getByRole('heading', { name: /help & support/i })).toBeInTheDocument();
+  unmount();
+  renderApp('/nothing-here');
+  expect(screen.getByText(/page not found/i)).toBeInTheDocument();
+});
+
+test('customers see no admin link and no admin data', async () => {
+  startLoggedIn();
+  renderApp('/admin');
+  expect(await screen.findByText(/don't have access/i)).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /admin/i })).not.toBeInTheDocument();
+  expect(global.fetch).not.toHaveBeenCalledWith(expect.stringContaining('/admin'), expect.anything());
+});
+
+test('an admin can cancel an order after confirming', async () => {
+  role = 'admin';
+  startLoggedIn();
+  renderApp('/admin');
+  fireEvent.click(await screen.findByRole('button', { name: /cancel order/i }));
+  expect(changes).toEqual([]);
+  fireEvent.click(screen.getByRole('button', { name: 'Yes' }));
+
+  expect(await screen.findByText('cancelled', { selector: '.order-status' })).toBeInTheDocument();
+  expect(changes).toEqual([
+    { method: 'PATCH', path: '/admin/orders/7', data: { status: 'cancelled' } }
+  ]);
+});
+
+test('an admin can edit a product', async () => {
+  role = 'admin';
+  startLoggedIn();
+  renderApp('/admin/products');
+  fireEvent.click(await screen.findByRole('button', { name: 'Edit Floral Paradise' }));
+  fireEvent.change(screen.getByLabelText('Stock'), { target: { value: '12' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+  expect(await screen.findByRole('button', { name: 'Edit Floral Paradise' })).toBeInTheDocument();
+  expect(changes[0]).toMatchObject({
+    method: 'PUT', path: '/products/1', data: { price: 749, stock_quantity: 12 }
+  });
 });
