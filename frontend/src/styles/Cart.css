@@ -122,9 +122,31 @@
 }
 
 .cart-item-qty {
-  color: #888;
-  font-weight: 500;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: #2c3e50;
+  font-weight: 600;
   font-size: 0.9rem;
+}
+
+.cart-item .cart-item-qty button {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fff;
+  color: #2c3e50;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.cart-item button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .cart-item-details p.cart-item-subtotal {

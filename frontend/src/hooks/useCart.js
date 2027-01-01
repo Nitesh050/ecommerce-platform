@@ -1,86 +1,123 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { API_BASE } from '../config';
 
-const API_BASE = 'http://localhost:3001';
+const OFFLINE_MESSAGE = 'Could not reach the server. Please try again.';
+const EXPIRED_MESSAGE = 'Your session has expired. Please log in again.';
 
-export const useCart = (token) => {
+const cartRequest = (authToken, path = '', method = 'GET', body) =>
+  fetch(`${API_BASE}/cart${path}`, {
+    method,
+    headers: {
+      Authorization: `Bearer ${authToken}`,
+      ...(body && { 'Content-Type': 'application/json' })
+    },
+    ...(body && { body: JSON.stringify(body) })
+  });
+
+export const useCart = (token, onSessionExpired) => {
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(false);
+  const [cartError, setCartError] = useState('');
+
+  // Lets a slow response be ignored if the user has logged out or switched
+  // accounts since the request was sent.
+  const currentToken = useRef(token);
 
   const toggleCart = () => setIsCartOpen((open) => !open);
   const closeCart = () => setIsCartOpen(false);
+  const clearCartError = () => setCartError('');
 
-  const fetchCart = async (authToken) => {
-    const response = await fetch(`${API_BASE}/cart`, {
-      headers: { Authorization: `Bearer ${authToken}` }
-    });
-    if (response.ok) {
-      setCart(await response.json());
+  // Every /cart route replies with the full updated cart.
+  const syncCart = async (path, method, body) => {
+    setIsUpdating(true);
+    try {
+      const response = await cartRequest(token, path, method, body);
+      const data = await response.json();
+      if (currentToken.current !== token) return;
+
+      if (response.status === 401) {
+        setCartError(EXPIRED_MESSAGE);
+        onSessionExpired();
+      } else if (!response.ok) {
+        setCartError(data.error || 'Could not update your cart. Please try again.');
+      } else {
+        setCart(data);
+        if (method) setCartError('');
+      }
+    } catch (err) {
+      if (currentToken.current === token) setCartError(OFFLINE_MESSAGE);
+    } finally {
+      setIsUpdating(false);
     }
   };
 
-  // Covers the page-refresh case: already logged in, load the saved cart.
+  // Logging in (or refreshing while logged in) loads the saved cart. Logging
+  // out empties the cart so it can't be merged into the next login.
   useEffect(() => {
+    currentToken.current = token;
     if (token) {
-      fetchCart(token);
+      syncCart();
+    } else {
+      setCart([]);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   const addToCart = async (product) => {
-    if (!token) {
-      setCart((items) => {
-        const existing = items.find((item) => item.id === product.id);
-        if (existing) {
-          return items.map((item) =>
-            item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-          );
-        }
-        return [...items, { ...product, quantity: 1 }];
-      });
+    if (token) {
+      await syncCart('', 'POST', { productId: product.id, quantity: 1 });
       return;
     }
 
-    const response = await fetch(`${API_BASE}/cart`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify({ productId: product.id, quantity: 1 })
+    setCart((items) => {
+      const existing = items.find((item) => item.id === product.id);
+      if (existing) {
+        return items.map((item) =>
+          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
+        );
+      }
+      return [...items, { ...product, quantity: 1 }];
     });
-    if (response.ok) {
-      setCart(await response.json());
-    }
   };
 
   const removeFromCart = async (id) => {
-    if (!token) {
-      setCart((items) => items.filter((item) => item.id !== id));
+    if (token) {
+      await syncCart(`/${id}`, 'DELETE');
       return;
     }
-
-    const response = await fetch(`${API_BASE}/cart/${id}`, {
-      method: 'DELETE',
-      headers: { Authorization: `Bearer ${token}` }
-    });
-    if (response.ok) {
-      setCart(await response.json());
-    }
+    setCart((items) => items.filter((item) => item.id !== id));
   };
 
-  // Called once, right at login: pushes whatever was added as a guest up to
-  // the account's saved cart, then reloads the authoritative server copy.
-  const mergeGuestCart = async (authToken) => {
-    for (const item of cart) {
-      await fetch(`${API_BASE}/cart`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${authToken}`
-        },
-        body: JSON.stringify({ productId: item.id, quantity: item.quantity })
-      });
+  const updateQuantity = async (id, quantity) => {
+    if (quantity < 1) return;
+    if (token) {
+      await syncCart(`/${id}`, 'PUT', { quantity });
+      return;
     }
-    await fetchCart(authToken);
+    setCart((items) => items.map((item) => (item.id === id ? { ...item, quantity } : item)));
+  };
+
+  // Call at login, before the new token is stored: saves the guest cart to the
+  // account. Storing the token then loads the combined cart. Returns true if
+  // any item could not be saved.
+  const mergeGuestCart = async (newToken) => {
+    setCartError('');
+    if (token) return false; // Already logged in, so this cart isn't a guest cart.
+
+    let failed = false;
+    for (const item of cart) {
+      try {
+        const response = await cartRequest(newToken, '', 'POST', {
+          productId: item.id,
+          quantity: item.quantity
+        });
+        if (!response.ok) failed = true;
+      } catch (err) {
+        failed = true;
+      }
+    }
+    return failed;
   };
 
   const getTotalPrice = () => cart.reduce((total, item) => total + item.price * item.quantity, 0);
@@ -90,10 +127,15 @@ export const useCart = (token) => {
   return {
     cart,
     isCartOpen,
+    isUpdating,
+    cartError,
+    setCartError,
+    clearCartError,
     toggleCart,
     closeCart,
     addToCart,
     removeFromCart,
+    updateQuantity,
     mergeGuestCart,
     getTotalPrice,
     getTotalItems

@@ -15,28 +15,45 @@ function App() {
   const {
     cart,
     isCartOpen,
+    isUpdating,
+    cartError,
+    setCartError,
+    clearCartError,
     toggleCart,
     closeCart,
     addToCart,
     removeFromCart,
+    updateQuantity,
     mergeGuestCart,
     getTotalPrice,
     getTotalItems
-  } = useCart(token);
+  } = useCart(token, logout);
 
   const handleLoginSuccess = async (newToken, newUser) => {
+    const someItemsFailed = await mergeGuestCart(newToken);
     login(newToken, newUser);
-    await mergeGuestCart(newToken);
+    if (someItemsFailed) {
+      setCartError('Some items could not be added to your saved cart.');
+    }
   };
 
   return (
     <div className="App">
       <Header cartCount={getTotalItems()} toggleCart={toggleCart} user={user} onLogout={logout} />
 
+      {cartError && (
+        <div className="app-alert" role="alert">
+          <span>{cartError}</span>
+          <button onClick={clearCartError} aria-label="Dismiss message">×</button>
+        </div>
+      )}
+
       <Cart
         isOpen={isCartOpen}
         cart={cart}
+        isUpdating={isUpdating}
         removeFromCart={removeFromCart}
+        updateQuantity={updateQuantity}
         getTotalPrice={getTotalPrice}
         closeCart={closeCart}
       />
