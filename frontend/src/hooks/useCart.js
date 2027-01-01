@@ -17,7 +17,7 @@ const cartRequest = (authToken, path = '', method = 'GET', body) =>
 export const useCart = (token, onSessionExpired) => {
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isUpdating, setIsUpdating] = useState(false);
+  const [isUpdating, setIsUpdating] = useState(Boolean(token));
   const [cartError, setCartError] = useState('');
 
   // Lets a slow response be ignored if the user has logged out or switched
@@ -27,6 +27,12 @@ export const useCart = (token, onSessionExpired) => {
   const toggleCart = () => setIsCartOpen((open) => !open);
   const closeCart = () => setIsCartOpen(false);
   const clearCartError = () => setCartError('');
+  const clearCart = () => setCart([]);
+
+  const expireSession = () => {
+    setCartError(EXPIRED_MESSAGE);
+    onSessionExpired();
+  };
 
   // Every /cart route replies with the full updated cart.
   const syncCart = async (path, method, body) => {
@@ -37,8 +43,7 @@ export const useCart = (token, onSessionExpired) => {
       if (currentToken.current !== token) return;
 
       if (response.status === 401) {
-        setCartError(EXPIRED_MESSAGE);
-        onSessionExpired();
+        expireSession();
       } else if (!response.ok) {
         setCartError(data.error || 'Could not update your cart. Please try again.');
       } else {
@@ -131,6 +136,8 @@ export const useCart = (token, onSessionExpired) => {
     cartError,
     setCartError,
     clearCartError,
+    clearCart,
+    expireSession,
     toggleCart,
     closeCart,
     addToCart,

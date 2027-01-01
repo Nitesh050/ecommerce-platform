@@ -11,6 +11,8 @@ const products = [
 let savedCart;
 let sessionExpired;
 let productsFail;
+let orderError;
+let orders;
 
 const reply = (status, data) =>
   Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(data) });
@@ -26,6 +28,22 @@ const fakeFetch = (url, { method = 'GET', body } = {}) => {
   if (sessionExpired) return reply(401, { error: 'Invalid or expired token' });
 
   const id = Number(path.split('/')[2]);
+  if (path.startsWith('/orders')) {
+    if (method === 'POST') {
+      if (orderError) return reply(409, { error: orderError });
+      const total = savedCart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+      orders = [{
+        id: 7, status: 'pending', total_amount: total, created_at: '2027-01-01T10:00:00Z',
+        item_count: savedCart.length, items: savedCart,
+        ...Object.fromEntries(Object.entries(data.delivery).map(([k, v]) => [`delivery_${k}`, v]))
+      }];
+      savedCart = [];
+      return reply(201, orders[0]);
+    }
+    if (!id) return reply(200, orders);
+    const order = orders.find((o) => o.id === id);
+    return order ? reply(200, order) : reply(404, { error: 'Order not found' });
+  }
   if (method === 'POST') {
     const existing = savedCart.find((item) => item.id === data.productId);
     savedCart = existing
@@ -45,6 +63,8 @@ beforeEach(() => {
   savedCart = [];
   sessionExpired = false;
   productsFail = false;
+  orderError = null;
+  orders = [];
   localStorage.clear();
   global.fetch = jest.fn(fakeFetch);
 });
@@ -167,4 +187,69 @@ test('signup form flags mismatched passwords', () => {
   fireEvent.click(screen.getByRole('button', { name: /^sign up$/i }));
 
   expect(screen.getByText(/passwords do not match/i)).toBeInTheDocument();
+});
+
+const fillDelivery = async () => {
+  const values = {
+    'Full name': 'Test User', 'Phone number': '9876543210', Address: '1 Test Street',
+    City: 'Pune', State: 'Maharashtra', 'PIN code': '411001'
+  };
+  await screen.findByLabelText('Full name');
+  Object.entries(values).forEach(([label, value]) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  );
+  const button = screen.getByRole('button', { name: /place order/i });
+  await waitFor(() => expect(button).toBeEnabled());
+  fireEvent.click(button);
+};
+
+test('placing an order shows the confirmation, empties the cart and appears in history', async () => {
+  startLoggedIn();
+  savedCart = [{ ...products[0], quantity: 2 }];
+  renderApp('/payment');
+  await fillDelivery();
+
+  expect(await screen.findByText(/your order has been placed/i)).toBeInTheDocument();
+  expect(screen.getByText(/1 Test Street/)).toBeInTheDocument();
+  expect(cartButton()).toHaveTextContent('0');
+
+  fireEvent.click(screen.getByRole('link', { name: /all orders/i }));
+  expect(await screen.findByText('Order #7')).toBeInTheDocument();
+  expect(screen.getByText('₹1,498')).toBeInTheDocument();
+});
+
+test('a stock problem is shown at checkout and the cart is kept', async () => {
+  startLoggedIn();
+  savedCart = [{ ...products[0], quantity: 2 }];
+  orderError = 'Only 1 of Floral Paradise left.';
+  renderApp('/payment');
+  await fillDelivery();
+
+  expect(await screen.findByText(/only 1 of floral paradise left/i)).toBeInTheDocument();
+  expect(cartButton()).toHaveTextContent('2');
+});
+
+test('a guest is sent to log in at checkout and returns with the cart', async () => {
+  renderApp();
+  await addFirstProduct();
+  fireEvent.click(cartButton());
+  fireEvent.click(screen.getByRole('button', { name: /proceed to payment/i }));
+  fireEvent.click(screen.getByRole('link', { name: /^log in$/i }));
+  fireEvent.change(screen.getByLabelText(/^email$/i), { target: { value: 'test@example.com' } });
+  fireEvent.change(screen.getByLabelText(/^password$/i), { target: { value: 'password123' } });
+  fireEvent.click(screen.getByRole('button', { name: /^log in$/i }));
+
+  expect(await screen.findByLabelText('Full name')).toBeInTheDocument();
+  expect(cartButton()).toHaveTextContent('1');
+});
+
+test('order history asks guests to log in', () => {
+  renderApp('/orders');
+  expect(screen.getByText(/log in to see your orders/i)).toBeInTheDocument();
+});
+
+test('out-of-stock products cannot be added', async () => {
+  global.fetch.mockImplementation(() => reply(200, [{ ...products[0], stock_quantity: 0 }]));
+  renderApp();
+  expect(await screen.findByRole('button', { name: /out of stock/i })).toBeDisabled();
 });

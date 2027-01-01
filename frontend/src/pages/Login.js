@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { API_BASE } from '../config';
 import AuthCard from '../components/AuthCard';
 import SocialLoginButtons from '../components/SocialLoginButtons';
@@ -10,6 +10,7 @@ const LoginPage = ({ onLoginSuccess }) => {
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const navigate = useNavigate();
+  const returnTo = useLocation().state?.from || '/';
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -30,7 +31,7 @@ const LoginPage = ({ onLoginSuccess }) => {
 
       setError('');
       await onLoginSuccess(data.token, { id: data.id, name: data.name, email: data.email });
-      navigate('/');
+      navigate(returnTo);
     } catch (err) {
       setError('Could not reach the server. Is the backend running?');
     } finally {

@@ -44,10 +44,10 @@ const HeaderNav = ({ user, onLogout }) => {
               </>
             )}
             <li>
-              <a href="/history" onClick={(e) => e.preventDefault()}>
+              <Link to="/orders" onClick={() => setIsOpen(false)}>
                 <span className="nav-icon">📜</span>
                 Order History
-              </a>
+              </Link>
             </li>
             <li>
               <a href="/help" onClick={(e) => e.preventDefault()}>

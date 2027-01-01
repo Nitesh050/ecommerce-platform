@@ -7,6 +7,8 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/Login';
 import SignupPage from './pages/Signup';
 import PaymentPage from './pages/Payment';
+import OrdersPage from './pages/Orders';
+import OrderDetailPage from './pages/OrderDetail';
 import { useCart } from './hooks/useCart';
 import { useAuth } from './hooks/useAuth';
 
@@ -19,6 +21,8 @@ function App() {
     cartError,
     setCartError,
     clearCartError,
+    clearCart,
+    expireSession,
     toggleCart,
     closeCart,
     addToCart,
@@ -62,7 +66,18 @@ function App() {
         <Route path="/" element={<HomePage onAddToCart={addToCart} />} />
         <Route path="/login" element={<LoginPage onLoginSuccess={handleLoginSuccess} />} />
         <Route path="/signup" element={<SignupPage />} />
-        <Route path="/payment" element={<PaymentPage cart={cart} getTotalPrice={getTotalPrice} />} />
+        <Route path="/payment" element={
+          <PaymentPage
+            cart={cart}
+            isCartUpdating={isUpdating}
+            getTotalPrice={getTotalPrice}
+            token={token}
+            onOrderPlaced={clearCart}
+            onSessionExpired={expireSession}
+          />
+        } />
+        <Route path="/orders" element={<OrdersPage token={token} onSessionExpired={expireSession} />} />
+        <Route path="/orders/:id" element={<OrderDetailPage token={token} onSessionExpired={expireSession} />} />
       </Routes>
 
       <Footer />
