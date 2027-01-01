@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150" role="img" aria-label="Product image coming soon">
+  <rect width="150" height="150" fill="#f4f1ee"/>
+  <rect x="62" y="28" width="26" height="18" rx="3" fill="#b9a89a"/>
+  <rect x="68" y="46" width="14" height="9" fill="#d3c6bb"/>
+  <rect x="42" y="55" width="66" height="68" rx="9" fill="#e3d8ce" stroke="#b9a89a" stroke-width="2"/>
+  <rect x="54" y="78" width="42" height="24" rx="2" fill="#f9f6f3"/>
+</svg>

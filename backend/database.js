@@ -6,6 +6,8 @@ const pool = mysql.createPool({
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME,
+  // Return DECIMAL prices as numbers instead of strings like "749.00"
+  decimalNumbers: true,
 });
 
 module.exports = pool;
