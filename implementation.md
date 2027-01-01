@@ -2,11 +2,11 @@
 
 Last updated: 1 January 2027
 
-Shoppers can browse, sign up, log in, fill a cart and reach the checkout page. They cannot place or pay for an order yet.
+Shoppers can browse, sign up, log in, fill a cart and reach the checkout page. They can place an order and see their order history. They cannot pay online yet.
 
 **Stack:** React (Create React App), Express 5, MySQL, JWT login
 
-This status comes from reading the code and running the frontend tests (10 of 10 pass). The product and cart routes were also checked by hand against the local database. The backend has no automated tests yet.
+This status comes from reading the code and running the frontend tests (15 of 15 pass). The product, cart and order routes were also checked by hand against the local database. The backend has no automated tests yet.
 
 ## Covered
 
@@ -31,12 +31,16 @@ This status comes from reading the code and running the frontend tests (10 of 10
 | POST | `/cart` | Yes | Add an item or increase its quantity |
 | PUT | `/cart/:productId` | Yes | Set an exact quantity |
 | DELETE | `/cart/:productId` | Yes | Remove an item |
+| POST | `/orders` | Yes | Turn the cart into an order |
+| GET | `/orders` | Yes | List the user's orders |
+| GET | `/orders/:id` | Yes | Get one of the user's orders |
 
 - [x] Passwords hashed with bcrypt
+- [x] Orders checked against stock and saved in one transaction, so stock can't be oversold
 - [x] SQL values passed as query parameters, which protects against SQL injection
 
 ### Frontend
-- [x] Pages: home, login, signup, checkout
+- [x] Pages: home, login, signup, checkout, order history, order details
 - [x] Login kept after a page refresh
 - [x] Cart for guests (in memory) and logged-in users (in the database)
 - [x] Guest cart merged into the account at login
@@ -55,9 +59,9 @@ This status comes from reading the code and running the frontend tests (10 of 10
 |---|---|---|
 | Products | 15 products loaded from the database | Real images for 14 of them |
 | Reviews | 3 sample reviews shown from a hardcoded file | API, and a form to write reviews |
-| Payment | Checkout page and Pay button | Payment gateway; the button only shows a notice |
+| Payment | Checkout saves the order as `pending` | Payment gateway |
 | Social login | Google, Facebook and Apple buttons | The logins themselves; the buttons only show a notice |
-| Navigation | Menu items are displayed | Category links, Order History, Help and About lead nowhere |
+| Navigation | Menu items are displayed | Category links, Help and About lead nowhere |
 
 ## To do
 
@@ -75,18 +79,20 @@ This status comes from reading the code and running the frontend tests (10 of 10
 - [ ] Set real stock quantities. The seed file uses 50 for every product.
 - [ ] Make the store owner's account an admin (see below)
 
-### 3. Orders
-- [ ] Collect a delivery address at checkout, and add somewhere to store it in the database
-- [ ] `POST /orders`: create an order from the cart in one database transaction, with prices taken from the database
-- [ ] Check and reduce `stock_quantity` in that same transaction
-- [ ] `GET /orders` and `GET /orders/:id`
-- [ ] Order History page
+### 3. Orders (done)
+- [x] Delivery address at checkout (Indian phone numbers and PIN codes only)
+- [x] `POST /orders`, with prices taken from the database
+- [x] Stock checked and reduced in the same transaction
+- [x] `GET /orders` and `GET /orders/:id`
+- [x] Order history and order detail pages
+- [x] "Out of stock" shown on product cards
 
 ### 4. Payment
 - [ ] Choose a payment gateway
 - [ ] Create the payment on the backend, using the order total stored there
 - [ ] Verify the payment on the backend before marking an order as `paid`
 - [ ] Success and failure pages
+- [ ] Cancel unpaid orders and return their stock. A `pending` order holds its stock from the moment it is placed.
 
 ### 5. More features
 - [ ] Reviews API and form
@@ -109,7 +115,7 @@ This status comes from reading the code and running the frontend tests (10 of 10
 ## Running the project
 
 1. Create a MySQL database and run `backend/database/schema.sql` in it. Do this only for a new database, because the file deletes existing tables.
-   For a database created before the `role` column existed, run `npm run db:add-role` in `backend` once instead.
+   For a database created with an older `schema.sql`, run `npm run db:add-role` and `npm run db:add-delivery` in `backend` once each instead.
 2. Create `backend/.env` with `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `JWT_SECRET`. Do not commit this file.
 3. Start the backend from the project root. It runs on http://localhost:3001.
 
