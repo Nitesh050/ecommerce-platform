@@ -6,7 +6,7 @@ Shoppers can browse, sign up, log in, fill a cart and reach the checkout page. T
 
 **Stack:** React (Create React App), Express 5, MySQL, JWT login
 
-This status comes from reading the code and running the frontend tests (15 of 15 pass). The product, cart and order routes were also checked by hand against the local database. The backend has no automated tests yet.
+This status comes from reading the code and running the frontend tests (20 of 20 pass). The product, review, cart and order routes were also checked by hand against the local database. The backend has no automated tests yet.
 
 ## Covered
 
@@ -22,11 +22,14 @@ This status comes from reading the code and running the frontend tests (15 of 15
 | POST | `/auth/signup` | No | Create an account |
 | POST | `/auth/login` | No | Log in and get a 1-hour token |
 | GET | `/auth/me` | Yes | Return the user ID in the token |
-| GET | `/products` | No | List products |
+| GET | `/products` | No | List products, or search with `?search=` |
 | GET | `/products/:id` | No | Get one product |
 | POST | `/products` | Admin only | Create a product |
 | PUT | `/products/:id` | Admin only | Update a product |
 | DELETE | `/products/:id` | Admin only | Delete a product |
+| GET | `/products/:id/reviews` | No | List a product's reviews |
+| GET | `/products/:id/reviews/status` | Yes | Check whether the user can review it |
+| POST | `/products/:id/reviews` | Yes | Review a product the user ordered |
 | GET | `/cart` | Yes | Get the user's cart |
 | POST | `/cart` | Yes | Add an item or increase its quantity |
 | PUT | `/cart/:productId` | Yes | Set an exact quantity |
@@ -40,12 +43,14 @@ This status comes from reading the code and running the frontend tests (15 of 15
 - [x] SQL values passed as query parameters, which protects against SQL injection
 
 ### Frontend
-- [x] Pages: home, login, signup, checkout, order history, order details
+- [x] Pages: home, product, login, signup, checkout, order history, order details
 - [x] Login kept after a page refresh
 - [x] Cart for guests (in memory) and logged-in users (in the database)
 - [x] Guest cart merged into the account at login
 - [x] Order summary on the checkout page
 - [x] Products loaded from the API, with loading and error states
+- [x] Product search by name or description
+- [x] Star ratings and reviews, only from customers who ordered the product
 - [x] Quantity buttons in the cart
 - [x] Cart cleared on logout, so items are not added twice at the next login
 - [x] Expired logins end the session, and failed cart actions show a message
@@ -58,7 +63,6 @@ This status comes from reading the code and running the frontend tests (15 of 15
 | Feature | Works now | Missing |
 |---|---|---|
 | Products | 15 products loaded from the database | Real images for 14 of them |
-| Reviews | 3 sample reviews shown from a hardcoded file | API, and a form to write reviews |
 | Payment | Checkout saves the order as `pending` | Payment gateway |
 | Social login | Google, Facebook and Apple buttons | The logins themselves; the buttons only show a notice |
 | Navigation | Menu items are displayed | Category links, Help and About lead nowhere |
@@ -95,8 +99,10 @@ This status comes from reading the code and running the frontend tests (15 of 15
 - [ ] Cancel unpaid orders and return their stock. A `pending` order holds its stock from the moment it is placed.
 
 ### 5. More features
-- [ ] Reviews API and form
-- [ ] Product detail page, search and categories
+- [x] Reviews API and form
+- [x] Product detail page and search
+- [ ] Product categories
+- [ ] Once payment works, accept reviews only for paid or delivered orders. Any order that isn't cancelled counts for now.
 - [ ] Admin page for products and orders
 - [ ] Password reset
 - [ ] Social login, or remove the buttons
@@ -115,7 +121,7 @@ This status comes from reading the code and running the frontend tests (15 of 15
 ## Running the project
 
 1. Create a MySQL database and run `backend/database/schema.sql` in it. Do this only for a new database, because the file deletes existing tables.
-   For a database created with an older `schema.sql`, run `npm run db:add-role` and `npm run db:add-delivery` in `backend` once each instead.
+   For a database created with an older `schema.sql`, run `npm run db:add-role`, `npm run db:add-delivery` and `npm run db:add-ratings` in `backend` once each instead.
 2. Create `backend/.env` with `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `JWT_SECRET`. Do not commit this file.
 3. Start the backend from the project root. It runs on http://localhost:3001.
 

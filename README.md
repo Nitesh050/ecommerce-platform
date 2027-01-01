@@ -5,7 +5,8 @@ A full-stack perfume storefront: a React frontend on top of an Express REST API 
 ## Features
 
 - **Auth**: signup and login with bcrypt-hashed passwords; JWT-protected routes (`/auth/me`, `/cart/*`, `/orders/*`)
-- **Products**: catalog served from the database with stock tracking; only admins can create, edit or delete products
+- **Products**: catalog served from the database with stock tracking; only admins can create, edit or delete products. Each product has its own page, and the home page has a search box
+- **Reviews**: star ratings and reviews, open only to customers who ordered the product, one per customer
 - **Cart**: persisted per user in the database, with one row per user and product enforced by a unique key; guest carts merge into the account at login
 - **Orders**: checkout with a delivery address (India only), order history, and stock checks in a single transaction so items can't be oversold. Online payment is not built yet, so orders are saved as `pending`
 - **Schema** for users, products, reviews, cart items, orders and order items, using foreign keys and cascading deletes
@@ -13,7 +14,7 @@ A full-stack perfume storefront: a React frontend on top of an Express REST API 
 
 ## Tech stack
 
-**Frontend** React 19 · React Router · DOMPurify
+**Frontend** React 19 · React Router
 **Backend** Node.js · Express 5 · MySQL (`mysql2`) · JWT · bcryptjs
 
 ## API
@@ -23,7 +24,10 @@ A full-stack perfume storefront: a React frontend on top of an Express REST API 
 | `POST` | `/auth/signup` | | Create an account |
 | `POST` | `/auth/login` | | Get a JWT |
 | `GET` | `/auth/me` | ✓ | Current user |
-| `GET` | `/products`, `/products/:id` | | List or get products |
+| `GET` | `/products`, `/products/:id` | | List or get products. Add `?search=` to filter the list |
+| `GET` | `/products/:id/reviews` | | List a product's reviews |
+| `GET` | `/products/:id/reviews/status` | ✓ | Check whether you can review a product |
+| `POST` | `/products/:id/reviews` | ✓ | Review a product you ordered |
 | `POST` / `PUT` / `DELETE` | `/products[/:id]` | Admin | Manage products |
 | `GET` / `POST` | `/cart` | ✓ | View cart or add an item |
 | `PUT` / `DELETE` | `/cart/:productId` | ✓ | Update quantity or remove an item |
@@ -68,6 +72,7 @@ See [implementation.md](implementation.md) for the full status.
 
 - [x] Admin-only guard on product write routes
 - [x] Orders API and order history
+- [x] Product pages, search and reviews
+- [ ] Admin page
 - [ ] Payment gateway integration
-- [ ] Reviews API, search and admin page
 - [ ] Deployment
