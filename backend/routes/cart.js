@@ -27,20 +27,22 @@ router.get('/', authenticateToken, async (req, res) => {
 
 // POST /cart - add a product (or bump its quantity if already in the cart)
 router.post('/', authenticateToken, async (req, res) => {
-  const { productId, quantity } = req.body;
+  const { productId, quantity = 1 } = req.body;
 
   if (!productId) {
     return res.status(400).json({ error: 'productId is required' });
   }
 
-  const qty = quantity || 1;
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    return res.status(400).json({ error: 'quantity must be a whole number of at least 1' });
+  }
 
   try {
     await db.query(
       `INSERT INTO cart_items (user_id, product_id, quantity)
        VALUES (?, ?, ?)
        ON DUPLICATE KEY UPDATE quantity = quantity + ?`,
-      [req.user.userId, productId, qty, qty]
+      [req.user.userId, productId, quantity, quantity]
     );
 
     const cart = await getCartForUser(req.user.userId);
@@ -57,8 +59,8 @@ router.post('/', authenticateToken, async (req, res) => {
 router.put('/:productId', authenticateToken, async (req, res) => {
   const { quantity } = req.body;
 
-  if (!quantity || quantity < 1) {
-    return res.status(400).json({ error: 'quantity must be at least 1' });
+  if (!Number.isInteger(quantity) || quantity < 1) {
+    return res.status(400).json({ error: 'quantity must be a whole number of at least 1' });
   }
 
   try {
