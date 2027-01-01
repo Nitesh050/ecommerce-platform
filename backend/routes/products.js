@@ -4,15 +4,38 @@ const db = require('../database');
 const authenticateToken = require('../middleware/auth');
 const requireAdmin = require('../middleware/requireAdmin');
 
-// GET /products - list all products
+// Products with their review count and average rating (null if no reviews)
+const PRODUCT_QUERY = `
+  SELECT products.*, COALESCE(ratings.review_count, 0) AS review_count, ratings.average_rating
+  FROM products
+  LEFT JOIN (
+    SELECT product_id, COUNT(*) AS review_count, ROUND(AVG(rating), 1) AS average_rating
+    FROM reviews
+    GROUP BY product_id
+  ) AS ratings ON ratings.product_id = products.id`;
+
+// GET /products - list all products, or those matching ?search=
 router.get('/', async (req, res) => {
-  const [rows] = await db.query('SELECT * FROM products');
+  const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+  if (!search) {
+    const [rows] = await db.query(`${PRODUCT_QUERY} ORDER BY products.id`);
+    return res.json(rows);
+  }
+
+  // Escape LIKE wildcards, so searching for "50%" looks for that exact text.
+  const pattern = `%${search.replace(/[\\%_]/g, '\\$&')}%`;
+  const [rows] = await db.query(
+    `${PRODUCT_QUERY}
+     WHERE products.name LIKE ? OR products.description LIKE ?
+     ORDER BY products.name LIKE ? DESC, products.id`,
+    [pattern, pattern, pattern]
+  );
   res.json(rows);
 });
 
 // GET /products/:id - get one product
 router.get('/:id', async (req, res) => {
-  const [rows] = await db.query('SELECT * FROM products WHERE id = ?', [req.params.id]);
+  const [rows] = await db.query(`${PRODUCT_QUERY} WHERE products.id = ?`, [req.params.id]);
   if (rows.length === 0) {
     return res.status(404).json({ error: 'Product not found' });
   }
