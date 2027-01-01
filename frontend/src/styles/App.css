@@ -73,3 +73,32 @@
   font-size: 1.3rem;
   cursor: pointer;
 }
+
+.listing-title {
+  margin: 2rem 1rem 0;
+  color: #2c3e50;
+  text-align: center;
+}
+
+.collection-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 1rem 0 0;
+  padding: 0 1rem;
+}
+
+.collection-link {
+  padding: 0.5rem 1.1rem;
+  border: 1px solid #2471a3;
+  border-radius: 20px;
+  background: white;
+  color: #2471a3;
+  text-decoration: none;
+}
+
+.collection-link.active {
+  background: #2471a3;
+  color: white;
+}

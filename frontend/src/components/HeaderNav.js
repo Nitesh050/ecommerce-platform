@@ -12,13 +12,13 @@ const HeaderNav = ({ user, onLogout }) => {
 
   return (
     <div className="header-nav">
-      <button className="menu-button" onClick={() => setIsOpen(!isOpen)}>
+      <button className="menu-button" onClick={() => setIsOpen(!isOpen)} aria-label="Open menu">
         <span className="menu-icon">☰</span>
       </button>
 
       <nav className={`nav-menu ${isOpen ? 'active' : ''}`}>
         <div className="nav-content">
-          <button className="close-button" onClick={() => setIsOpen(false)}>×</button>
+          <button className="close-button" onClick={() => setIsOpen(false)} aria-label="Close menu">×</button>
           <ul className="nav-list">
             {user ? (
               <li>
@@ -50,16 +50,16 @@ const HeaderNav = ({ user, onLogout }) => {
               </Link>
             </li>
             <li>
-              <a href="/help" onClick={(e) => e.preventDefault()}>
+              <Link to="/help" onClick={() => setIsOpen(false)}>
                 <span className="nav-icon">❓</span>
                 Help & Support
-              </a>
+              </Link>
             </li>
             <li>
-              <a href="/about" onClick={(e) => e.preventDefault()}>
+              <Link to="/about" onClick={() => setIsOpen(false)}>
                 <span className="nav-icon">ℹ️</span>
                 About Us
-              </a>
+              </Link>
             </li>
           </ul>
         </div>

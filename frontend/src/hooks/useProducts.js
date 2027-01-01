@@ -3,7 +3,7 @@ import { API_BASE } from '../config';
 
 const SEARCH_DELAY_MS = 250;
 
-export const useProducts = (search = '') => {
+export const useProducts = ({ search = '', category = '', sort = '' } = {}) => {
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState('loading'); // 'loading' | 'ready' | 'error'
   const [attempt, setAttempt] = useState(0);
@@ -14,8 +14,9 @@ export const useProducts = (search = '') => {
 
     const load = async () => {
       try {
-        const query = search ? `?search=${encodeURIComponent(search)}` : '';
-        const response = await fetch(`${API_BASE}/products${query}`);
+        const filters = Object.entries({ search, category, sort }).filter(([, value]) => value);
+        const query = new URLSearchParams(filters).toString();
+        const response = await fetch(`${API_BASE}/products${query ? `?${query}` : ''}`);
         if (!response.ok) throw new Error('Could not load products');
         const data = await response.json();
         if (ignore) return;
@@ -34,7 +35,7 @@ export const useProducts = (search = '') => {
       ignore = true;
       clearTimeout(timer);
     };
-  }, [search, attempt]);
+  }, [search, category, sort, attempt]);
 
   const reload = useCallback(() => {
     setStatus('loading');
