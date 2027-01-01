@@ -109,7 +109,7 @@ This status comes from reading the code and running the frontend tests (15 of 15
 - [ ] Add backend error handling for the auth and product routes
 - [ ] Write backend tests for login, cart and orders
 - [ ] Use database migrations. `schema.sql` **deletes all existing tables and data** each time it runs.
-- [ ] Update both READMEs, which still say the backend is not started
+- [x] Update both READMEs
 - [ ] Deploy the frontend, backend and database
 
 ## Running the project
