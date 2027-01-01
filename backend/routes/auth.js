@@ -53,12 +53,18 @@ router.post('/login', async (req, res) => {
     { expiresIn: '1h' }
   );
 
-  res.json({ id: user.id, name: user.name, email: user.email, token });
+  res.json({ id: user.id, name: user.name, email: user.email, role: user.role, token });
 });
 
 // GET /auth/me - returns whoever the token belongs to
-router.get('/me', authenticateToken, (req, res) => {
-  res.json({ userId: req.user.userId });
+router.get('/me', authenticateToken, async (req, res) => {
+  const [rows] = await db.query('SELECT id, name, email, role FROM users WHERE id = ?', [
+    req.user.userId,
+  ]);
+  if (rows.length === 0) {
+    return res.status(401).json({ error: 'This account no longer exists' });
+  }
+  res.json(rows[0]);
 });
 
 module.exports = router;
