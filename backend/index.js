@@ -11,6 +11,7 @@ app.get('/', (req, res) => {
     res.send('Hello from the backend!');
 });
 
+app.use('/products/:productId/reviews', require('./routes/reviews'));
 app.use('/products', require('./routes/products'));
 app.use('/auth', require('./routes/auth'));
 app.use('/cart', require('./routes/cart'));

@@ -8,6 +8,7 @@
     "dev": "nodemon index.js",
     "db:add-role": "node database/run-sql.js database/migrations/001_add_user_role.sql",
     "db:add-delivery": "node database/run-sql.js database/migrations/002_add_order_delivery.sql",
+    "db:add-ratings": "node database/run-sql.js database/migrations/003_add_review_rating.sql",
     "db:seed": "node database/run-sql.js database/seed.sql"
   },
   "keywords": [],
