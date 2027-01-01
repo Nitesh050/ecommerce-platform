@@ -45,7 +45,14 @@ CREATE TABLE orders (
   user_id INT NOT NULL,
   status ENUM('pending','paid','shipped','delivered','cancelled') NOT NULL DEFAULT 'pending',
   total_amount DECIMAL(10,2) NOT NULL,
+  delivery_name VARCHAR(255) NOT NULL,
+  delivery_phone VARCHAR(20) NOT NULL,
+  delivery_address VARCHAR(500) NOT NULL,
+  delivery_city VARCHAR(100) NOT NULL,
+  delivery_state VARCHAR(100) NOT NULL,
+  delivery_pincode VARCHAR(10) NOT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_orders_user_created (user_id, created_at),
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
