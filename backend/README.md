@@ -1,3 +1,14 @@
 # Backend
 
-Reserved for the API/server for this project. Not yet started.
+Express 5 REST API backed by MySQL. See the [main README](../README.md) for setup and the list of routes.
+
+## Scripts
+
+| Command | Purpose |
+|---|---|
+| `npm run dev` | Start the API on port 3001 and restart on changes. Set `PORT` to change the port. |
+| `npm run db:seed` | Add the starter products. Safe to run again. |
+| `npm run db:add-role` | Upgrade an older database: add user roles. Run once. |
+| `npm run db:add-delivery` | Upgrade an older database: add delivery details to orders. Run once. |
+
+New databases created from `database/schema.sql` don't need the two upgrade scripts.
