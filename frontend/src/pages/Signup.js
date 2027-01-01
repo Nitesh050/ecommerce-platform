@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { API_BASE } from '../config';
 import AuthCard from '../components/AuthCard';
 import SocialLoginButtons from '../components/SocialLoginButtons';
 
@@ -20,7 +21,7 @@ const SignupPage = () => {
   }
 
   try {
-    const response = await fetch('http://localhost:3001/auth/signup', {
+    const response = await fetch(`${API_BASE}/auth/signup`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name, email, password }),
