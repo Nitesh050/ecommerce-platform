@@ -5,7 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "dev": "nodemon index.js"
+    "dev": "nodemon index.js",
+    "db:add-role": "node database/run-sql.js database/migrations/001_add_user_role.sql"
   },
   "keywords": [],
   "author": "",

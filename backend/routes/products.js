@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../database');
+const authenticateToken = require('../middleware/auth');
+const requireAdmin = require('../middleware/requireAdmin');
 
 // GET /products - list all products
 router.get('/', async (req, res) => {
@@ -17,8 +19,8 @@ router.get('/:id', async (req, res) => {
   res.json(rows[0]);
 });
 
-// POST /products - create a new product
-router.post('/', async (req, res) => {
+// POST /products - create a new product (admin only)
+router.post('/', authenticateToken, requireAdmin, async (req, res) => {
   const { name, price, description, image, stock_quantity } = req.body;
   const [result] = await db.query(
     'INSERT INTO products (name, price, description, image, stock_quantity) VALUES (?, ?, ?, ?, ?)',
@@ -27,8 +29,8 @@ router.post('/', async (req, res) => {
   res.status(201).json({ id: result.insertId, name, price, description, image, stock_quantity });
 });
 
-// PUT /products/:id - update a product
-router.put('/:id', async (req, res) => {
+// PUT /products/:id - update a product (admin only)
+router.put('/:id', authenticateToken, requireAdmin, async (req, res) => {
   const { name, price, description, image, stock_quantity } = req.body;
   const [result] = await db.query(
     'UPDATE products SET name = ?, price = ?, description = ?, image = ?, stock_quantity = ? WHERE id = ?',
@@ -40,8 +42,8 @@ router.put('/:id', async (req, res) => {
   res.json({ id: req.params.id, name, price, description, image, stock_quantity });
 });
 
-// DELETE /products/:id - delete a product
-router.delete('/:id', async (req, res) => {
+// DELETE /products/:id - delete a product (admin only)
+router.delete('/:id', authenticateToken, requireAdmin, async (req, res) => {
   const [result] = await db.query('DELETE FROM products WHERE id = ?', [req.params.id]);
   if (result.affectedRows === 0) {
     return res.status(404).json({ error: 'Product not found' });
