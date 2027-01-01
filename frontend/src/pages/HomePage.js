@@ -1,36 +1,62 @@
 import React from 'react';
+import { useSearchParams } from 'react-router-dom';
 import ProductCard from '../components/ProductCard';
 import { useProducts } from '../hooks/useProducts';
 
 const HomePage = ({ onAddToCart }) => {
-  const { products, status, reload } = useProducts();
+  // Kept in the URL, so a search survives a refresh and the back button.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const searchText = searchParams.get('q') || '';
+  const { products, status, reload } = useProducts(searchText.trim());
 
-  if (status === 'loading') {
-    return <main className="product-status" role="status">Loading products...</main>;
-  }
+  const handleSearch = (e) => {
+    const { value } = e.target;
+    setSearchParams(value ? { q: value } : {}, { replace: true });
+  };
 
-  if (status === 'error') {
+  const renderProducts = () => {
+    if (status === 'loading') {
+      return <div className="product-status" role="status">Loading products...</div>;
+    }
+
+    if (status === 'error') {
+      return (
+        <div className="product-status" role="alert">
+          <p>We couldn't load the products.</p>
+          <button onClick={reload}>Try again</button>
+        </div>
+      );
+    }
+
+    if (products.length === 0) {
+      return (
+        <div className="product-status" role="status">
+          {searchText ? 'No products match your search.' : 'No products available yet.'}
+        </div>
+      );
+    }
+
     return (
-      <main className="product-status" role="alert">
-        <p>We couldn't load the products.</p>
-        <button onClick={reload}>Try again</button>
-      </main>
+      <div className="product-grid">
+        {products.map((product) => (
+          <ProductCard key={product.id} product={product} onAddToCart={onAddToCart} />
+        ))}
+      </div>
     );
-  }
-
-  if (products.length === 0) {
-    return <main className="product-status">No products available yet.</main>;
-  }
+  };
 
   return (
-    <main className="product-grid">
-      {products.map((product) => (
-        <ProductCard
-          key={product.id}
-          product={product}
-          onAddToCart={onAddToCart}
+    <main>
+      <div className="product-search">
+        <input
+          type="search"
+          aria-label="Search products"
+          placeholder="Search by name or scent, e.g. vanilla"
+          value={searchText}
+          onChange={handleSearch}
         />
-      ))}
+      </div>
+      {renderProducts()}
     </main>
   );
 };
