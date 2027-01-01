@@ -6,6 +6,7 @@ import ProductReview from './ProductReview';
 
 const ProductCard = ({ product, onAddToCart }) => {
   const { id, name, price, description, image } = product;
+  const isOutOfStock = product.stock_quantity === 0;
   const productReviews = reviews.filter((review) => review.productId === id);
 
   return (
@@ -21,7 +22,9 @@ const ProductCard = ({ product, onAddToCart }) => {
         <span className="price">{formatPrice(price)}</span>
       </div>
       <div className="button-container">
-        <button onClick={() => onAddToCart(product)}>Add to Cart</button>
+        <button onClick={() => onAddToCart(product)} disabled={isOutOfStock}>
+          {isOutOfStock ? 'Out of stock' : 'Add to Cart'}
+        </button>
       </div>
       {productReviews.length > 0 && (
         <div className="product-reviews">
