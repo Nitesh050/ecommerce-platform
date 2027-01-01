@@ -5,7 +5,8 @@ A full-stack perfume storefront: a React frontend on top of an Express REST API 
 ## Features
 
 - **Auth**: signup and login with bcrypt-hashed passwords; JWT-protected routes (`/auth/me`, `/cart/*`, `/orders/*`)
-- **Products**: catalog served from the database with stock tracking; only admins can create, edit or delete products. Each product has its own page, and the home page has a search box
+- **Products**: catalog served from the database with stock tracking; only admins can create, edit or delete products. Each product has its own page, and the home page has a search box. Collections, new arrivals, best sellers and gift sets have their own pages
+- **Admin page** at `/admin`: manage products and stock, update or cancel orders, and remove reviews
 - **Reviews**: star ratings and reviews, open only to customers who ordered the product, one per customer
 - **Cart**: persisted per user in the database, with one row per user and product enforced by a unique key; guest carts merge into the account at login
 - **Orders**: checkout with a delivery address (India only), order history, and stock checks in a single transaction so items can't be oversold. Online payment is not built yet, so orders are saved as `pending`
@@ -24,7 +25,7 @@ A full-stack perfume storefront: a React frontend on top of an Express REST API 
 | `POST` | `/auth/signup` | | Create an account |
 | `POST` | `/auth/login` | | Get a JWT |
 | `GET` | `/auth/me` | ✓ | Current user |
-| `GET` | `/products`, `/products/:id` | | List or get products. Add `?search=` to filter the list |
+| `GET` | `/products`, `/products/:id` | | List or get products. Filter the list with `?search=`, `?category=`, `?sort=new` or `?sort=best` |
 | `GET` | `/products/:id/reviews` | | List a product's reviews |
 | `GET` | `/products/:id/reviews/status` | ✓ | Check whether you can review a product |
 | `POST` | `/products/:id/reviews` | ✓ | Review a product you ordered |
@@ -33,6 +34,10 @@ A full-stack perfume storefront: a React frontend on top of an Express REST API 
 | `PUT` / `DELETE` | `/cart/:productId` | ✓ | Update quantity or remove an item |
 | `POST` | `/orders` | ✓ | Place an order from the cart |
 | `GET` | `/orders`, `/orders/:id` | ✓ | List or get your own orders |
+| `GET` | `/admin/orders` | Admin | List all orders. Add `?status=` to filter |
+| `PATCH` | `/admin/orders/:id` | Admin | Change an order's status. Cancelling returns the stock |
+| `GET` | `/admin/reviews` | Admin | List all reviews |
+| `DELETE` | `/admin/reviews/:id` | Admin | Remove a review |
 
 ## Getting started
 
@@ -73,6 +78,6 @@ See [implementation.md](implementation.md) for the full status.
 - [x] Admin-only guard on product write routes
 - [x] Orders API and order history
 - [x] Product pages, search and reviews
-- [ ] Admin page
+- [x] Admin page
 - [ ] Payment gateway integration
 - [ ] Deployment

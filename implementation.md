@@ -1,12 +1,12 @@
 # Implementation Status: Senture Perfumes
 
-Last updated: 1 January 2027
+Last updated: 2 January 2027
 
 Shoppers can browse, sign up, log in, fill a cart and reach the checkout page. They can place an order and see their order history. They cannot pay online yet.
 
 **Stack:** React (Create React App), Express 5, MySQL, JWT login
 
-This status comes from reading the code and running the frontend tests (20 of 20 pass). The product, review, cart and order routes were also checked by hand against the local database. The backend has no automated tests yet.
+This status comes from reading the code and running the frontend tests (30 of 30 pass). The product, review, cart, order and admin routes were also checked by hand against the local database. The backend has no automated tests yet.
 
 ## Covered
 
@@ -21,8 +21,8 @@ This status comes from reading the code and running the frontend tests (20 of 20
 |---|---|---|---|
 | POST | `/auth/signup` | No | Create an account |
 | POST | `/auth/login` | No | Log in and get a 1-hour token |
-| GET | `/auth/me` | Yes | Return the user ID in the token |
-| GET | `/products` | No | List products, or search with `?search=` |
+| GET | `/auth/me` | Yes | Return the logged-in user's details and role |
+| GET | `/products` | No | List products. Filters: `?search=`, `?category=`, `?sort=new`, `?sort=best` |
 | GET | `/products/:id` | No | Get one product |
 | POST | `/products` | Admin only | Create a product |
 | PUT | `/products/:id` | Admin only | Update a product |
@@ -37,6 +37,10 @@ This status comes from reading the code and running the frontend tests (20 of 20
 | POST | `/orders` | Yes | Turn the cart into an order |
 | GET | `/orders` | Yes | List the user's orders |
 | GET | `/orders/:id` | Yes | Get one of the user's orders |
+| GET | `/admin/orders` | Admin only | List all orders, or filter with `?status=` |
+| PATCH | `/admin/orders/:id` | Admin only | Change an order's status; cancelling returns the stock |
+| GET | `/admin/reviews` | Admin only | List all reviews |
+| DELETE | `/admin/reviews/:id` | Admin only | Remove a review |
 
 - [x] Passwords hashed with bcrypt
 - [x] Orders checked against stock and saved in one transaction, so stock can't be oversold
@@ -51,6 +55,8 @@ This status comes from reading the code and running the frontend tests (20 of 20
 - [x] Products loaded from the API, with loading and error states
 - [x] Product search by name or description
 - [x] Star ratings and reviews, only from customers who ordered the product
+- [x] Collections, New Arrivals, Best Sellers, Gift Sets, About and Help pages
+- [x] Admin page for products, stock, orders and reviews
 - [x] Quantity buttons in the cart
 - [x] Cart cleared on logout, so items are not added twice at the next login
 - [x] Expired logins end the session, and failed cart actions show a message
@@ -65,7 +71,7 @@ This status comes from reading the code and running the frontend tests (20 of 20
 | Products | 15 products loaded from the database | Real images for 14 of them |
 | Payment | Checkout saves the order as `pending` | Payment gateway |
 | Social login | Google, Facebook and Apple buttons | The logins themselves; the buttons only show a notice |
-| Navigation | Menu items are displayed | Category links, Help and About lead nowhere |
+| Gift Sets | Page exists | Products; add them on the admin page with the Gift Set category |
 
 ## To do
 
@@ -81,7 +87,7 @@ This status comes from reading the code and running the frontend tests (20 of 20
 - [x] Quantity controls in the cart
 - [ ] Replace the placeholder image on 14 products
 - [ ] Set real stock quantities. The seed file uses 50 for every product.
-- [ ] Make the store owner's account an admin (see below)
+- [x] Make the store owner's account an admin (see below)
 
 ### 3. Orders (done)
 - [x] Delivery address at checkout (Indian phone numbers and PIN codes only)
@@ -96,23 +102,27 @@ This status comes from reading the code and running the frontend tests (20 of 20
 - [ ] Create the payment on the backend, using the order total stored there
 - [ ] Verify the payment on the backend before marking an order as `paid`
 - [ ] Success and failure pages
-- [ ] Cancel unpaid orders and return their stock. A `pending` order holds its stock from the moment it is placed.
+- [x] Admins can cancel an order, which returns its stock
+- [ ] Cancel unpaid orders automatically. A `pending` order holds its stock until an admin cancels it.
 
 ### 5. More features
 - [x] Reviews API and form
 - [x] Product detail page and search
-- [ ] Product categories
+- [x] Product categories
 - [ ] Once payment works, accept reviews only for paid or delivered orders. Any order that isn't cancelled counts for now.
-- [ ] Admin page for products and orders
+- [x] Admin page for products, orders and reviews
+- [ ] Upload product images from the admin page
+- [ ] Replace the placeholder phone number and add social media addresses in `frontend/src/config.js`
 - [ ] Password reset
 - [ ] Social login, or remove the buttons
 
 ### 6. Before going live
-- [ ] Validate input such as email format, password length, prices and quantities
+- [x] Validate product details and cart quantities
+- [ ] Validate email format and password length at signup
 - [ ] Limit repeated login attempts
 - [ ] Allow only the store's own site in CORS
 - [x] API address and port can be set with `REACT_APP_API_URL` (frontend) and `PORT` (backend)
-- [ ] Add backend error handling for the auth and product routes
+- [x] Add backend error handling for the auth and product routes
 - [ ] Write backend tests for login, cart and orders
 - [ ] Use database migrations. `schema.sql` **deletes all existing tables and data** each time it runs.
 - [x] Update both READMEs
@@ -121,7 +131,7 @@ This status comes from reading the code and running the frontend tests (20 of 20
 ## Running the project
 
 1. Create a MySQL database and run `backend/database/schema.sql` in it. Do this only for a new database, because the file deletes existing tables.
-   For a database created with an older `schema.sql`, run `npm run db:add-role`, `npm run db:add-delivery` and `npm run db:add-ratings` in `backend` once each instead.
+   For a database created with an older `schema.sql`, run `npm run db:add-role`, `npm run db:add-delivery`, `npm run db:add-ratings` and `npm run db:add-categories` in `backend` once each instead.
 2. Create `backend/.env` with `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `JWT_SECRET`. Do not commit this file.
 3. Start the backend from the project root. It runs on http://localhost:3001.
 
