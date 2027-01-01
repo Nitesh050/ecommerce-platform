@@ -1,25 +1,26 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import DOMPurify from 'dompurify';
+import StarRating from './StarRating';
+import { formatDate } from '../utils/date';
 import '../styles/ProductReview.css';
 
-const formatTimestamp = (date) => new Date(date).toLocaleDateString();
-
-const ProductReview = ({ review }) => {
-  const sanitizedBody = DOMPurify.sanitize(review.body);
-
-  return (
-    <div className="review-display">
-      <span className="review-date">{formatTimestamp(review.createdAt)}</span>
-      <div dangerouslySetInnerHTML={{ __html: sanitizedBody }} />
-    </div>
-  );
-};
+const ProductReview = ({ review }) => (
+  <li className="review-display">
+    <StarRating rating={review.rating} />
+    <span className="review-date">
+      {review.reviewer || 'Former customer'} · {formatDate(review.created_at)}
+    </span>
+    {/* Written by customers, so always shown as plain text, never as HTML. */}
+    <p className="review-body">{review.body}</p>
+  </li>
+);
 
 ProductReview.propTypes = {
   review: PropTypes.shape({
-    createdAt: PropTypes.oneOfType([PropTypes.string, PropTypes.number, PropTypes.instanceOf(Date)]).isRequired,
-    body: PropTypes.string.isRequired
+    rating: PropTypes.number.isRequired,
+    body: PropTypes.string.isRequired,
+    created_at: PropTypes.string.isRequired,
+    reviewer: PropTypes.string
   }).isRequired
 };
 

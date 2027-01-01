@@ -1,21 +1,25 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import '../styles/ProductCard.css';
 import { formatPrice } from '../utils/currency';
-import reviews from '../data/reviews';
-import ProductReview from './ProductReview';
+import StarRating from './StarRating';
 
 const ProductCard = ({ product, onAddToCart }) => {
   const { id, name, price, description, image } = product;
   const isOutOfStock = product.stock_quantity === 0;
-  const productReviews = reviews.filter((review) => review.productId === id);
 
   return (
     <div className="product-card">
       <div className="product-image">
-        <img src={image} alt={name} />
+        <Link to={`/products/${id}`} aria-hidden="true" tabIndex={-1}>
+          <img src={image || '/images/placeholder.svg'} alt="" />
+        </Link>
       </div>
       <div className="product-details">
-        <h2>{name}</h2>
+        <h2><Link to={`/products/${id}`}>{name}</Link></h2>
+        {product.review_count > 0 && (
+          <StarRating rating={product.average_rating} count={product.review_count} />
+        )}
         <p className="product-description">{description}</p>
       </div>
       <div className="price-container">
@@ -26,13 +30,6 @@ const ProductCard = ({ product, onAddToCart }) => {
           {isOutOfStock ? 'Out of stock' : 'Add to Cart'}
         </button>
       </div>
-      {productReviews.length > 0 && (
-        <div className="product-reviews">
-          {productReviews.map((review) => (
-            <ProductReview key={review.id} review={review} />
-          ))}
-        </div>
-      )}
     </div>
   );
 };

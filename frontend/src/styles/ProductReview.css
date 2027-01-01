@@ -1,12 +1,58 @@
 .review-display {
-  padding: 0.5rem 0;
+  padding: 1rem 0;
   border-top: 1px solid #eee;
   text-align: left;
 }
 
 .review-date {
   display: block;
-  font-size: 0.75rem;
-  color: #999;
-  margin-bottom: 0.25rem;
+  margin: 0.25rem 0;
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.review-body {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.review-note {
+  margin: 1rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid #eee;
+  color: #555;
+}
+
+.review-form {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #eee;
+}
+
+.review-form h3 {
+  margin: 0;
+}
+
+.review-form select,
+.review-form textarea {
+  padding: 0.7rem 0.9rem;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+}
+
+.review-form textarea {
+  resize: vertical;
+}
+
+.star-rating {
+  color: #b7791f;
+}
+
+.star-rating-count {
+  margin-left: 0.4rem;
+  color: #666;
+  font-size: 0.85rem;
 }

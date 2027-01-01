@@ -13,15 +13,32 @@ let sessionExpired;
 let productsFail;
 let orderError;
 let orders;
+let reviews;
+let reviewStatus;
 
 const reply = (status, data) =>
   Promise.resolve({ ok: status < 400, status, json: () => Promise.resolve(data) });
 
 const fakeFetch = (url, { method = 'GET', body } = {}) => {
-  const path = new URL(url).pathname;
+  const { pathname: path, searchParams } = new URL(url);
   const data = body && JSON.parse(body);
 
-  if (path === '/products') return productsFail ? reply(500, {}) : reply(200, products);
+  if (path === '/products') {
+    const search = (searchParams.get('search') || '').toLowerCase();
+    return productsFail
+      ? reply(500, {})
+      : reply(200, products.filter((p) => p.name.toLowerCase().includes(search)));
+  }
+  if (path.endsWith('/reviews/status')) return reply(200, { status: reviewStatus });
+  if (path.endsWith('/reviews')) {
+    if (method === 'GET') return reply(200, reviews);
+    reviews = [{ id: 1, reviewer: 'Test', created_at: '2027-01-01T10:00:00Z', ...data }];
+    return reply(201, reviews[0]);
+  }
+  if (path.startsWith('/products/')) {
+    const product = products.find((p) => p.id === Number(path.split('/')[2]));
+    return product ? reply(200, product) : reply(404, { error: 'Product not found' });
+  }
   if (path === '/auth/login') {
     return reply(200, { id: 1, name: 'Test', email: 'test@example.com', token: 'token-1' });
   }
@@ -65,6 +82,8 @@ beforeEach(() => {
   productsFail = false;
   orderError = null;
   orders = [];
+  reviews = [];
+  reviewStatus = 'allowed';
   localStorage.clear();
   global.fetch = jest.fn(fakeFetch);
 });
@@ -252,4 +271,50 @@ test('out-of-stock products cannot be added', async () => {
   global.fetch.mockImplementation(() => reply(200, [{ ...products[0], stock_quantity: 0 }]));
   renderApp();
   expect(await screen.findByRole('button', { name: /out of stock/i })).toBeDisabled();
+});
+
+test('search filters the products and says when nothing matches', async () => {
+  renderApp();
+  await screen.findByText('Floral Paradise');
+  const search = screen.getByRole('searchbox', { name: /search products/i });
+
+  fireEvent.change(search, { target: { value: 'ocean' } });
+  await waitFor(() => expect(screen.queryByText('Floral Paradise')).not.toBeInTheDocument());
+  expect(screen.getByText('Ocean Breeze')).toBeInTheDocument();
+
+  fireEvent.change(search, { target: { value: 'zzz' } });
+  expect(await screen.findByText(/no products match/i)).toBeInTheDocument();
+});
+
+test('a product card opens the product page', async () => {
+  renderApp();
+  fireEvent.click(await screen.findByRole('link', { name: 'Floral Paradise' }));
+  expect(await screen.findByRole('heading', { level: 1, name: 'Floral Paradise' })).toBeInTheDocument();
+  expect(screen.getByText(/no reviews yet/i)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /log in to review/i })).toBeInTheDocument();
+});
+
+test('an unknown product shows a not found message', async () => {
+  renderApp('/products/999');
+  expect(await screen.findByText(/product not found/i)).toBeInTheDocument();
+});
+
+test('a customer can post a review, shown as plain text', async () => {
+  startLoggedIn();
+  renderApp('/products/1');
+  fireEvent.change(await screen.findByLabelText('Rating'), { target: { value: '4' } });
+  fireEvent.change(screen.getByLabelText('Your review'), { target: { value: '<b>I <3 it</b>' } });
+  fireEvent.click(screen.getByRole('button', { name: /submit review/i }));
+
+  expect(await screen.findByRole('img', { name: '4 out of 5 stars' })).toBeInTheDocument();
+  expect(screen.getByText('<b>I <3 it</b>')).toBeInTheDocument();
+  expect(screen.queryByLabelText('Rating')).not.toBeInTheDocument();
+});
+
+test('customers who did not order the product cannot review it', async () => {
+  startLoggedIn();
+  reviewStatus = 'not_ordered';
+  renderApp('/products/1');
+  expect(await screen.findByText(/only customers who ordered/i)).toBeInTheDocument();
+  expect(screen.queryByLabelText('Rating')).not.toBeInTheDocument();
 });

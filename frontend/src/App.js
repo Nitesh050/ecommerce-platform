@@ -7,6 +7,7 @@ import HomePage from './pages/HomePage';
 import LoginPage from './pages/Login';
 import SignupPage from './pages/Signup';
 import PaymentPage from './pages/Payment';
+import ProductPage from './pages/Product';
 import OrdersPage from './pages/Orders';
 import OrderDetailPage from './pages/OrderDetail';
 import { useCart } from './hooks/useCart';
@@ -64,6 +65,9 @@ function App() {
 
       <Routes>
         <Route path="/" element={<HomePage onAddToCart={addToCart} />} />
+        <Route path="/products/:id" element={
+          <ProductPage token={token} onAddToCart={addToCart} onSessionExpired={expireSession} />
+        } />
         <Route path="/login" element={<LoginPage onLoginSuccess={handleLoginSuccess} />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/payment" element={
