@@ -6,7 +6,7 @@ Shoppers can browse, sign up, log in, fill a cart and reach the checkout page. T
 
 **Stack:** React (Create React App), Express 5, MySQL, JWT login
 
-This status comes from reading the code and running the frontend tests (30 of 30 pass). The product, review, cart, order and admin routes were also checked by hand against the local database. The backend has no automated tests yet.
+This status comes from reading the code and running the automated tests: 30 for the frontend and 24 for the backend, all passing.
 
 ## Covered
 
@@ -44,6 +44,10 @@ This status comes from reading the code and running the frontend tests (30 of 30
 
 - [x] Passwords hashed with bcrypt
 - [x] Orders checked against stock and saved in one transaction, so stock can't be oversold
+- [x] Email format and password length (at least 8 characters) checked at signup
+- [x] Repeated login and signup attempts blocked for a while
+- [x] Browser access limited to the store's own site, and security headers set
+- [x] The API refuses to start with a short `JWT_SECRET`
 - [x] SQL values passed as query parameters, which protects against SQL injection
 
 ### Frontend
@@ -63,6 +67,7 @@ This status comes from reading the code and running the frontend tests (30 of 30
 
 ### Tooling
 - [x] SureShot security scan on every push to `master`
+- [x] Backend tests for login, products, cart, orders, reviews and admin ([how to run them](backend/README.md#tests))
 
 ## Partly covered
 
@@ -70,7 +75,7 @@ This status comes from reading the code and running the frontend tests (30 of 30
 |---|---|---|
 | Products | 15 products loaded from the database | Real images for 14 of them |
 | Payment | Checkout saves the order as `pending` | Payment gateway |
-| Social login | Google, Facebook and Apple buttons | The logins themselves; the buttons only show a notice |
+| Social login | Nothing; the buttons are hidden with `SHOW_SOCIAL_LOGIN` in `frontend/src/config.js` | The Google, Facebook and Apple logins |
 | Gift Sets | Page exists | Products; add them on the admin page with the Gift Set category |
 
 ## To do
@@ -114,16 +119,19 @@ This status comes from reading the code and running the frontend tests (30 of 30
 - [ ] Upload product images from the admin page
 - [ ] Replace the placeholder phone number and add social media addresses in `frontend/src/config.js`
 - [ ] Password reset
-- [ ] Social login, or remove the buttons
+- [ ] Social login (optional; the buttons are hidden until it exists)
 
 ### 6. Before going live
 - [x] Validate product details and cart quantities
-- [ ] Validate email format and password length at signup
-- [ ] Limit repeated login attempts
-- [ ] Allow only the store's own site in CORS
+- [x] Validate email format and password length at signup
+- [x] Limit repeated login attempts
+- [x] Allow only the store's own site in CORS. Set `CORS_ORIGINS` on the live server.
 - [x] API address and port can be set with `REACT_APP_API_URL` (frontend) and `PORT` (backend)
 - [x] Add backend error handling for the auth and product routes
-- [ ] Write backend tests for login, cart and orders
+- [x] Write backend tests for login, cart and orders
+- [x] Update backend packages with known security holes
+- [ ] Upgrade React Router to version 7, which fixes known security holes
+- [ ] Replace Create React App (`react-scripts`), whose build tools have known security holes
 - [ ] Use database migrations. `schema.sql` **deletes all existing tables and data** each time it runs.
 - [x] Update both READMEs
 - [ ] Deploy the frontend, backend and database
@@ -132,7 +140,7 @@ This status comes from reading the code and running the frontend tests (30 of 30
 
 1. Create a MySQL database and run `backend/database/schema.sql` in it. Do this only for a new database, because the file deletes existing tables.
    For a database created with an older `schema.sql`, run `npm run db:add-role`, `npm run db:add-delivery`, `npm run db:add-ratings` and `npm run db:add-categories` in `backend` once each instead.
-2. Create `backend/.env` with `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `JWT_SECRET`. Do not commit this file.
+2. Create `backend/.env` with `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` and `JWT_SECRET` (at least 32 random characters). Do not commit this file.
 3. Start the backend from the project root. It runs on http://localhost:3001.
 
    ```bash

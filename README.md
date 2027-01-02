@@ -11,6 +11,7 @@ A full-stack perfume storefront: a React frontend on top of an Express REST API 
 - **Cart**: persisted per user in the database, with one row per user and product enforced by a unique key; guest carts merge into the account at login
 - **Orders**: checkout with a delivery address (India only), order history, and stock checks in a single transaction so items can't be oversold. Online payment is not built yet, so orders are saved as `pending`
 - **Schema** for users, products, reviews, cart items, orders and order items, using foreign keys and cascading deletes
+- **Security**: login and signup limits, email and password checks, security headers, and API access from browsers limited to known sites
 - **CI security scan** with [SureShot](https://github.com/Nitesh050/SureShot) on every push
 
 ## Tech stack
@@ -53,7 +54,7 @@ DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=yourpassword
 DB_NAME=senture
-JWT_SECRET=change-me
+JWT_SECRET=$(openssl rand -hex 32)
 EOF
 npm install
 npm run db:seed   # starter products
@@ -69,7 +70,9 @@ To make an account an admin, run this in MySQL:
 UPDATE users SET role = 'admin' WHERE email = 'you@example.com';
 ```
 
-Run the frontend tests with `npm test` in `frontend/`.
+`JWT_SECRET` must be at least 32 characters, or the API won't start. The other settings are in the [backend README](backend/README.md#settings).
+
+Run the frontend tests with `npm test` in `frontend/`. The backend tests need a [separate test database](backend/README.md#tests).
 
 ## Roadmap
 
@@ -79,5 +82,6 @@ See [implementation.md](implementation.md) for the full status.
 - [x] Orders API and order history
 - [x] Product pages, search and reviews
 - [x] Admin page
+- [x] Security checks and backend tests
 - [ ] Payment gateway integration
 - [ ] Deployment
