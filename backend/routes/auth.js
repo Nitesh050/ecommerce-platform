@@ -4,13 +4,39 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../database');
 const authenticateToken = require('../middleware/auth');
+const { loginLimits, signupLimits } = require('../middleware/rateLimits');
+const { jwtSecret } = require('../config');
+
+const MIN_PASSWORD_LENGTH = 8;
+const MAX_PASSWORD_BYTES = 72; // bcrypt ignores anything after this
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// Only text is accepted. An object or list would change the meaning of the
+// database query it ends up in.
+const readText = (value) => (typeof value === 'string' ? value : '');
 
 // POST /auth/signup
-router.post('/signup', async (req, res) => {
-  const { name, email, password } = req.body;
+router.post('/signup', signupLimits, async (req, res) => {
+  const name = readText(req.body?.name).trim();
+  const email = readText(req.body?.email).trim();
+  const password = readText(req.body?.password);
 
   if (!name || !email || !password) {
-    return res.status(400).json({ error: 'name, email, and password are required' });
+    return res.status(400).json({ error: 'Name, email and password are required' });
+  }
+  if (name.length > 255) {
+    return res.status(400).json({ error: 'Name is too long' });
+  }
+  if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
+    return res.status(400).json({ error: 'Please enter a valid email address' });
+  }
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    return res
+      .status(400)
+      .json({ error: `Password must be at least ${MIN_PASSWORD_LENGTH} characters` });
+  }
+  if (Buffer.byteLength(password) > MAX_PASSWORD_BYTES) {
+    return res.status(400).json({ error: 'Password is too long' });
   }
 
   const [existing] = await db.query('SELECT id FROM users WHERE email = ?', [email]);
@@ -20,20 +46,28 @@ router.post('/signup', async (req, res) => {
 
   const passwordHash = await bcrypt.hash(password, 10);
 
-  const [result] = await db.query(
-    'INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)',
-    [name, email, passwordHash]
-  );
-
-  res.status(201).json({ id: result.insertId, name, email });
+  try {
+    const [result] = await db.query(
+      'INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)',
+      [name, email, passwordHash]
+    );
+    res.status(201).json({ id: result.insertId, name, email });
+  } catch (err) {
+    // Two signups at once with the same email.
+    if (err.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ error: 'Email already registered' });
+    }
+    throw err;
+  }
 });
 
 // POST /auth/login
-router.post('/login', async (req, res) => {
-  const { email, password } = req.body;
+router.post('/login', loginLimits, async (req, res) => {
+  const email = readText(req.body?.email).trim();
+  const password = readText(req.body?.password);
 
   if (!email || !password) {
-    return res.status(400).json({ error: 'email and password are required' });
+    return res.status(400).json({ error: 'Email and password are required' });
   }
 
   const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
@@ -49,7 +83,7 @@ router.post('/login', async (req, res) => {
 
   const token = jwt.sign(
     { userId: user.id },
-    process.env.JWT_SECRET,
+    jwtSecret,
     { expiresIn: '1h' }
   );
 
