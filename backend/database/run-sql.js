@@ -1,18 +1,16 @@
 // Runs one SQL file against the database in .env.
 // Usage: node database/run-sql.js database/seed.sql
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const fs = require('fs');
 const mysql = require('mysql2/promise');
+const connectionSettings = require('./connection');
 
 async function main() {
   const file = process.argv[2];
   if (!file) throw new Error('Pass the path of a .sql file');
 
   const connection = await mysql.createConnection({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
+    ...connectionSettings,
     multipleStatements: true,
   });
   try {

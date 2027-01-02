@@ -4,7 +4,7 @@
   "description": "Reserved for the API/server for this project. Not yet started.",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
     "dev": "nodemon index.js",
     "db:add-role": "node database/run-sql.js database/migrations/001_add_user_role.sql",
     "db:add-delivery": "node database/run-sql.js database/migrations/002_add_order_delivery.sql",
@@ -21,6 +21,8 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.1",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.24.4"
   },
