@@ -71,10 +71,16 @@ const SignupPage = () => {
         <input
           id="signup-password"
           type="password"
+          minLength={8}
+          maxLength={72}
+          autoComplete="new-password"
+          aria-describedby="signup-password-help"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
+
+        <small id="signup-password-help">At least 8 characters</small>
 
         <label htmlFor="signup-confirm-password">Confirm Password</label>
         <input
@@ -91,8 +97,6 @@ const SignupPage = () => {
           <p className="auth-form-notice">Account created successfully! You can now log in.</p>
         )}
       </form>
-
-      <div className="auth-divider"><span>or</span></div>
 
       <SocialLoginButtons />
     </AuthCard>

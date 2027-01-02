@@ -67,8 +67,6 @@ const LoginPage = ({ onLoginSuccess }) => {
         {error && <p className="auth-form-error">{error}</p>}
       </form>
 
-      <div className="auth-divider"><span>or</span></div>
-
       <SocialLoginButtons />
     </AuthCard>
   );

@@ -217,7 +217,7 @@ test('shows a message when the cart cannot be updated', async () => {
 test('renders the login page at /login', () => {
   renderApp('/login');
   expect(screen.getByRole('heading', { name: /log in/i })).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: /continue with google/i })).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /continue with/i })).not.toBeInTheDocument();
 });
 
 test('renders the signup page at /signup', () => {

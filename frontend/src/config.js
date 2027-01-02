@@ -6,3 +6,7 @@ export const SOCIAL_LINKS = [
   { name: 'Instagram', icon: '📸', url: '' },
   { name: 'Twitter', icon: '🐦', url: '' }
 ];
+
+// Google, Facebook and Apple login aren't connected yet, so their buttons are
+// hidden. Set this to true once the backend supports them.
+export const SHOW_SOCIAL_LOGIN = false;
